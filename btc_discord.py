@@ -19,7 +19,7 @@ import requests
 # ---------- Settings (edit these) ----------
 CURRENCY = "usd"          # usd, eur, ron ...
 ALERT_ABOVE = 80000      # alert when price rises above this (None to disable)
-ALERT_BELOW = 41000       # alert when price falls below this (None to disable)
+ALERT_BELOW = 45000       # alert when price falls below this (None to disable)
 MOVE_ALERT_PERCENT = 3.0  # alert if price moved this % since the previous check (None to disable)
 # -------------------------------------------
 
