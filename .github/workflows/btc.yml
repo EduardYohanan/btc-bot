@@ -1,0 +1,40 @@
+name: BTC bot
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily or alert"
+        default: "daily"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - uses: actions/cache@v4
+        with:
+          path: state.json
+          key: btc-state-${{ github.run_id }}
+          restore-keys: btc-state-
+
+      - name: Run bot
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          MODE_INPUT: ${{ github.event.inputs.mode }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [ -n "$MODE_INPUT" ]; then MODE="$MODE_INPUT"
+          elif [ "$SCHEDULE" = "0 7 * * *" ]; then MODE="daily"
+          else MODE="alert"; fi
+          python btc_discord.py "$MODE"
